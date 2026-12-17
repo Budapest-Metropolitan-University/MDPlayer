@@ -1,0 +1,62 @@
+# Kiadás készítése: egy "v" kezdetű címke (pl. v1.0.1) feltöltésekor a GitHub
+# elkészíti a Windows- és a két Mac-csomagot, és kiteszi őket a Releases oldalra.
+# Kézzel is indítható (Actions → Kiadás → Run workflow): ilyenkor csak letölthető
+# próbacsomagok készülnek, kiadás nem.
+name: Kiadás
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: build:win
+          - os: macos-latest
+            script: build:mac-intel
+          - os: macos-latest
+            script: build:mac-arm
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.script }}
+          path: dist/*.zip
+          retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: MDPlayer ${{ github.ref_name }}
+          files: out/*.zip
+          body: |
+            **Letöltés:** válaszd a gépednek megfelelő csomagot.
+
+            - **Windows:** `MDPlayer-Windows-….zip` – kicsomagolás után az `MDPlayer.exe` indítja.
+            - **Intel processzoros Mac:** `MDPlayer-Mac-Intel-….zip`
+            - **M1–M4 chipes Mac:** `MDPlayer-Mac-AppleSilicon-….zip`
+
+            Első indításkor a rendszer figyelmeztethet, mert a program nincs fejlesztői tanúsítvánnyal aláírva. Windowson: *További információ → Futtatás mindenképp*. Macen: jobb kattintás → *Megnyitás*. Részletek a csomagban lévő `OLVASS_EL.txt` fájlban.

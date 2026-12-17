@@ -1,0 +1,95 @@
+MDPLAYER 1.0 – Mac-változat
+===========================
+
+TELEPÍTÉS
+---------
+1. Csomagold ki a zip-et (dupla kattintás).
+2. Húzd az MDPlayer.app-ot az Alkalmazások (Applications) mappába.
+3. Az első indításkor a macOS figyelmeztethet, mert a program nincs Apple-fejlesztői
+   aláírással ellátva. Ilyenkor: jobb kattintás az MDPlayer.app-on → Megnyitás → Megnyitás.
+   Ha ez sem segít: Rendszerbeállítások → Adatvédelem és biztonság → lent
+   „Megnyitás mindenképp”. Ezt csak egyszer kell megtenni.
+
+KÉT VÁLTOZAT VAN
+----------------
+- MDPlayer-Mac-Intel:          Intel processzoros Macekre (pl. i7/i9 MacBook Pro).
+- MDPlayer-Mac-AppleSilicon:   M1/M2/M3/M4 processzoros Macekre.
+
+Melyik Mac milyen? Alma menü → „Erről a Macről”: „Chip: Apple M…” = Apple Silicon,
+„Processzor: Intel…” = Intel.
+
+MACEN MÁS BILLENTYŰK
+--------------------
+- A listában lépés: ⌘ + → / ⌘ + ← (a Ctrl + nyíl Macen az asztalok közt vált).
+- Súgó: ? (vagy fn + F1). Kilépés: ⌘ + Q.
+- Teljes képernyő: F.
+- Fájlt a Dockban lévő MDPlayer ikonra húzva azonnal vetít.
+
+HASZNÁLAT
+---------
+- Húzd az ablakba a PDF-eket, videókat (mp4, mov, webm), képeket, GIF-eket vagy egy egész
+  mappát. A lista sorrendje a ↑ ↓ gombokkal módosítható. Egy elem dupla kattintással indul.
+- A fájlt az MDPlayer ikonjára húzva is megnyithatod: ilyenkor azonnal vetít.
+- Vetítés előtt érdemes a „Lista ellenőrzése” gombot megnyomni: kiírja a hiányzó fájlokat,
+  és a nem lejátszható (pl. ProRes) videókat előre átkódolja.
+- Több kijelző esetén a Beállításokban válaszd ki a vetítőt.
+- ? (kérdőjel): a billentyűk teljes listája.
+
+LEGFONTOSABB BILLENTYŰK
+-----------------------
+  H            kezelőfelület ki / be
+  B            fekete képernyő
+  Esc, Esc     (kétszer) vissza a főmenübe
+  ⌘ + → / ←    következő / előző elem a listában
+
+  PDF:   → Szóköz Page Down = következő oldal · ← Page Up = előző · szám + Enter = ugrás
+  Videó: Szóköz = indítás (késleltetéssel) / szünet · → ← vagy . , = egy kocka előre / vissza
+         Shift + → ← = 1 mp · Home / End = első / utolsó kocka · R = vissza az elejére
+         D = késleltetés (0–5 mp) · L = ismétlés · M = hang
+
+A lapozók (prezenter-távirányítók) Page Up / Page Down gombjai működnek. A lista következő
+elemére csak a gomb kétszeri megnyomására lép tovább, így véletlenül nem ugrik el.
+
+MOZGÓKÉP ÉS LINK A PDF-BEN
+--------------------------
+A PDF nem tud GIF-et és videót lejátszani. Ezért a dián egy HIVATKOZÁS jelöli a helyüket:
+
+1. A szerkesztőprogramban rakd a diára a videó egy állóképét (vagy bármilyen helykitöltőt).
+2. Rajzolj fölé egy hivatkozást, és címnek a fájl nevét írd be, pl.:   sc0010.mp4
+     - InDesign:  Hiperhivatkozás → URL → sc0010.mp4
+     - PowerPoint: Hivatkozás → Létező fájl → a videófájl
+     - Keynote, Figma, Illustrator: hivatkozás / URL → sc0010.mp4
+       (ha a program elé teszi a „http://”-t, az sem baj)
+3. Exportáld PDF-be úgy, hogy a hivatkozások megmaradjanak.
+4. A videót tedd a PDF mellé (vagy egy almappájába).
+
+Az MDPlayer a hivatkozás téglalapjában játssza le a videót vagy a GIF-et, amint az oldalra érsz.
+Kiegészítők a fájlnév után, # jellel (több is lehet, & jellel elválasztva):
+  #katt     csak kattintásra vagy a lapozó következő gombjára indul
+  #ismetel  ismétli
+  #teljes   teljes képernyőn játssza le
+  #nema     hang nélkül
+  példa:    sc0010.mp4#teljes&katt
+
+A http:// és https:// hivatkozások kattintásra teljes képernyős ablakban nyílnak meg,
+az Esc bezárja őket.
+
+A „Pelda” mappában találsz egy kipróbálható bemutatót (teszt_bemutato.pdf) a fenti
+megoldásokkal, egy szándékosan hiányzó fájllal és egy átkódolást igénylő ProRes videóval.
+
+ÁTKÓDOLÁS
+---------
+Ha egy videó nem játszható le (ProRes, DNxHD, AVI stb.), a program felajánlja az átkódolást
+H.264-re. Az eredeti fájl nem változik. Vetítéskor az átkódolt változatot megjegyzi, így
+legközelebb azonnal indul. A „Videók átkódolása…” gombbal előre is elkészítheted: ekkor az
+új fájl az eredeti mellé kerül _H264.mp4 végződéssel.
+
+TUDNIVALÓK
+----------
+- A beállítások és a lejátszási lista megmaradnak a következő indításra.
+- Az átkódoló az FFmpeg programot használja (GPL licenc, lásd MDPlayer.app/Contents/Resources/bin).
+
+TIPP: ÉRTESÍTÉSEK
+-----------------
+A macOS értesítéseit a program nem tudja letiltani. Vetítés előtt kapcsold be a
+Fókusz → „Ne zavarjanak” módot a Vezérlőközpontban.

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' mdplayer:; img-src 'self' mdplayer: data: blob:; media-src mdplayer: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; font-src 'self' data:">
+<title>MDPlayer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="mode-home">
+
+<!-- ================= FŐMENÜ ================= -->
+<section id="home">
+  <header class="home-head">
+    <div>
+      <h1>MDPlayer</h1>
+      <p class="sub">PDF- és videóvetítő bemutatókhoz, kiértékelésekhez, vizsgákhoz</p>
+    </div>
+    <button class="ghost" id="btn-help">Billentyűk és súgó (F1)</button>
+  </header>
+
+  <div class="home-grid">
+    <div class="col-main">
+      <div id="drop" class="drop">
+        <div class="drop-title">Húzd ide a PDF-eket, videókat vagy egy egész mappát</div>
+        <div class="drop-actions">
+          <button id="btn-open">Fájlok megnyitása…</button>
+          <button id="btn-folder">Mappa megnyitása…</button>
+        </div>
+      </div>
+
+      <div class="list-head">
+        <h2>Lejátszási lista <span id="list-count"></span></h2>
+        <div class="list-tools">
+          <button class="ghost small" id="btn-check" title="Megnézi, hogy minden fájl megvan-e és lejátszható-e">Lista ellenőrzése</button>
+          <button class="ghost small" id="btn-clear">Lista törlése</button>
+        </div>
+      </div>
+      <ol id="list" class="list"></ol>
+      <div id="list-empty" class="list-empty">A lista üres. Egy elem dupla kattintással azonnal indítható.</div>
+
+      <div class="start-row">
+        <button id="btn-start" class="primary big">Vetítés indítása ▶</button>
+        <span class="hint">vagy Enter · a kijelölt elemtől indul</span>
+      </div>
+    </div>
+
+    <aside class="col-side">
+      <div class="card">
+        <h3>Beállítások</h3>
+        <label>Kijelző (vetítő)
+          <select id="set-display"></select>
+        </label>
+        <label>Videó indításának késleltetése
+          <select id="set-delay">
+            <option value="0">nincs</option><option value="1">1 mp</option><option value="2">2 mp</option>
+            <option value="3">3 mp</option><option value="5">5 mp</option>
+          </select>
+        </label>
+        <label>Videó megnyitásakor
+          <select id="set-start">
+            <option value="wait">fekete képpel vár a Szóközre</option>
+            <option value="auto">azonnal indul (a késleltetés után)</option>
+            <option value="first">az első kockán áll, Szóközre indul</option>
+          </select>
+        </label>
+        <label>Videó végén
+          <select id="set-end">
+            <option value="hold">megáll az utolsó kockán</option>
+            <option value="black">fekete kép</option>
+            <option value="loop">ismétli</option>
+            <option value="next">jön a lista következő eleme</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="set-ui"> Kezelőfelület látszik vetítés közben (H-val bármikor ki-be kapcsolható)</label>
+      </div>
+      <div class="card">
+        <h3>Átkódolás</h3>
+        <p class="small-text">Ha egy videó nem játszható le (pl. ProRes), a program felajánlja az átkódolást. Előre is elvégezheted: az elkészült H.264-es fájl az eredeti mellé kerül <code>_H264.mp4</code> végződéssel.</p>
+        <button id="btn-convert">Videók átkódolása…</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= PDF ================= -->
+<section id="stage-pdf" class="stage">
+  <div id="slide">
+    <div id="slide-canvas"></div>
+    <div id="slide-links"></div>
+  </div>
+  <div id="slide-full"></div>
+  <div class="bar" id="pdf-bar">
+    <button class="icon" data-act="pdf-prev" title="Előző oldal (←)">◀</button>
+    <span id="pdf-page" class="mono"></span>
+    <button class="icon" data-act="pdf-next" title="Következő oldal (→)">▶</button>
+    <span id="pdf-name" class="name"></span>
+    <span class="spacer"></span>
+    <button class="icon" data-act="list-prev" title="Előző elem a listában (Ctrl+←)">⏮</button>
+    <button class="icon" data-act="list-next" title="Következő elem a listában (Ctrl+→)">⏭</button>
+    <button class="icon" data-act="fullscreen" title="Teljes képernyő (F)">⛶</button>
+    <button class="icon" data-act="home" title="Vissza a főmenübe (Esc kétszer)">✕</button>
+  </div>
+</section>
+
+<!-- ================= VIDEÓ ================= -->
+<section id="stage-video" class="stage">
+  <video id="video" preload="auto" playsinline></video>
+  <div id="curtain"></div>
+  <div class="bar" id="video-bar">
+    <div class="row">
+      <input type="range" id="timeline" min="0" max="0" step="1" value="0">
+    </div>
+    <div class="row">
+      <button class="icon" data-act="list-prev" title="Előző elem (Page Up)">⏮</button>
+      <button class="icon" data-act="frame-back" title="Egy kocka vissza (← vagy ,)">◀|</button>
+      <button class="icon play" data-act="play" id="btn-play" title="Lejátszás / szünet (Szóköz)">▶</button>
+      <button class="icon" data-act="frame-fwd" title="Egy kocka előre (→ vagy .)">|▶</button>
+      <button class="icon" data-act="list-next" title="Következő elem (Page Down)">⏭</button>
+      <span id="v-tc" class="mono tc"></span>
+      <span id="v-frame" class="mono dim"></span>
+      <span id="v-state" class="dim"></span>
+      <span class="spacer"></span>
+      <span id="v-name" class="name"></span>
+      <button class="pill" data-act="delay" id="btn-delay" title="Indítási késleltetés (D)">Késl.: 2 mp</button>
+      <button class="pill" data-act="loop" id="btn-loop" title="Ismétlés (L)">Ismétlés</button>
+      <button class="pill" data-act="mute" id="btn-mute" title="Hang (M)">Hang be</button>
+      <button class="icon" data-act="fullscreen" title="Teljes képernyő (F)">⛶</button>
+      <button class="icon" data-act="home" title="Vissza a főmenübe (Esc kétszer)">✕</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= KÉP / GIF ================= -->
+<section id="stage-image" class="stage">
+  <img id="image" alt="">
+  <div class="bar" id="image-bar">
+    <span id="img-name" class="name"></span>
+    <span class="spacer"></span>
+    <button class="icon" data-act="list-prev" title="Előző elem">⏮</button>
+    <button class="icon" data-act="list-next" title="Következő elem">⏭</button>
+    <button class="icon" data-act="home" title="Vissza a főmenübe (Esc kétszer)">✕</button>
+  </div>
+</section>
+
+<div id="black"></div>
+<div id="toast"></div>
+
+<!-- ================= PÁRBESZÉDABLAK ================= -->
+<div id="modal" class="overlay">
+  <div class="modal-box">
+    <h3 id="modal-title"></h3>
+    <div id="modal-text"></div>
+    <div id="modal-progress" class="progress"><div></div></div>
+    <div id="modal-buttons" class="modal-buttons"></div>
+  </div>
+</div>
+
+<!-- ================= SÚGÓ ================= -->
+<div id="help" class="overlay">
+  <div class="help-box">
+    <button class="icon close" id="help-close">✕</button>
+    <h2>Billentyűk</h2>
+    <div class="help-cols">
+      <div>
+        <h3>Általános</h3>
+        <dl>
+          <dt>H</dt><dd>kezelőfelület ki / be</dd>
+          <dt>B</dt><dd>fekete képernyő ki / be</dd>
+          <dt>F</dt><dd>teljes képernyő ki / be</dd>
+          <dt>Esc, Esc</dt><dd>kétszer egymás után: vissza a főmenübe</dd>
+          <dt>Ctrl (Macen ⌘) + → / ←</dt><dd>következő / előző elem a listában</dd>
+          <dt>F1 vagy ?</dt><dd>ez a súgó</dd>
+        </dl>
+        <h3>PDF</h3>
+        <dl>
+          <dt>→ ↓ Szóköz Page Down</dt><dd>következő oldal</dd>
+          <dt>← ↑ Page Up</dt><dd>előző oldal</dd>
+          <dt>Home / End</dt><dd>első / utolsó oldal</dd>
+          <dt>szám + Enter</dt><dd>ugrás az adott oldalra</dd>
+          <dt>.</dt><dd>fekete képernyő (a lapozók „üres kép” gombja)</dd>
+          <dt>K</dt><dd>a dián futó videó szüneteltetése / folytatása</dd>
+          <dt>kattintás / jobb kattintás</dt><dd>következő / előző oldal</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Videó</h3>
+        <dl>
+          <dt>Szóköz / Enter</dt><dd>indítás (késleltetéssel) · szünet · folytatás</dd>
+          <dt>→ / . &nbsp; ← / ,</dt><dd>egy kocka előre / vissza</dd>
+          <dt>Shift + → / ←</dt><dd>egy másodperc előre / vissza</dd>
+          <dt>↑ / ↓</dt><dd>10 kocka előre / vissza</dd>
+          <dt>Home / End</dt><dd>első / utolsó kocka</dd>
+          <dt>R</dt><dd>vissza az elejére, újra vár az indításra</dd>
+          <dt>D</dt><dd>indítási késleltetés váltása (0–5 mp)</dd>
+          <dt>L</dt><dd>ismétlés ki / be</dd>
+          <dt>M</dt><dd>hang ki / be</dd>
+          <dt>Page Down / Up</dt><dd>indítás, ill. következő / előző elem</dd>
+        </dl>
+        <h3>Mozgókép és link a PDF-ben</h3>
+        <p>A PDF nem tud GIF-et és videót lejátszani, ezért a dián egy <b>hivatkozás</b> jelöli a helyét. A szerkesztőprogramban (InDesign, Illustrator, PowerPoint, Keynote, Figma) rajzolj egy hivatkozást a kép vagy a videó helyére, és címnek írd be a fájl nevét, pl. <code>sc0010.mp4</code>. A fájl a PDF mellett legyen (vagy egy almappájában). A vetítő pontosan a hivatkozás téglalapjában játssza le.</p>
+        <p>Kiegészítők a név után, <code>#</code> jellel: <code>#katt</code> – csak kattintásra / lapozóra indul · <code>#ismetel</code> – ismétli · <code>#teljes</code> – teljes képernyőn · <code>#nema</code> – hang nélkül. Több is lehet: <code>sc0010.mp4#teljes&amp;katt</code></p>
+        <p>A <code>http://…</code> / <code>https://…</code> hivatkozások kattintásra teljes képernyős ablakban nyílnak meg; Esc-re bezárul.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

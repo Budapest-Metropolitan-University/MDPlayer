@@ -1,0 +1,83 @@
+MDPLAYER 1.0 – PDF- és videóvetítő bemutatókhoz, kiértékelésekhez, vizsgákhoz
+==========================================================================
+
+INDÍTÁS
+-------
+1. Csomagold ki a teljes mappát (pl. az Asztalra vagy egy pendrive-ra). Telepíteni nem kell.
+2. Indítsd el az MDPlayer.exe fájlt.
+3. Az első indításkor a Windows figyelmeztethet („A Windows megvédte a számítógépet”), mert
+   a program nincs digitálisan aláírva. Kattints a „További információ”, majd a
+   „Futtatás mindenképp” gombra. Ezt gépenként csak egyszer kell megtenni.
+
+A program nem kapcsolódik az internethez, nem frissít, nem kér bejelentkezést, és nem
+dob fel üzenetet. Vetítés közben a képernyő nem kapcsol ki és nem alszik el.
+
+HASZNÁLAT
+---------
+- Húzd az ablakba a PDF-eket, videókat (mp4, mov, webm), képeket, GIF-eket vagy egy egész
+  mappát. A lista sorrendje a ↑ ↓ gombokkal módosítható. Egy elem dupla kattintással indul.
+- A fájlt az MDPlayer.exe ikonjára húzva is megnyithatod: ilyenkor azonnal vetít.
+- Vetítés előtt érdemes a „Lista ellenőrzése” gombot megnyomni: kiírja a hiányzó fájlokat,
+  és a nem lejátszható (pl. ProRes) videókat előre átkódolja.
+- Több kijelző esetén a Beállításokban válaszd ki a vetítőt.
+- F1: a billentyűk teljes listája.
+
+LEGFONTOSABB BILLENTYŰK
+-----------------------
+  H            kezelőfelület ki / be
+  B            fekete képernyő
+  Esc, Esc     (kétszer) vissza a főmenübe
+  Ctrl + → / ← következő / előző elem a listában
+
+  PDF:   → Szóköz Page Down = következő oldal · ← Page Up = előző · szám + Enter = ugrás
+  Videó: Szóköz = indítás (késleltetéssel) / szünet · → ← vagy . , = egy kocka előre / vissza
+         Shift + → ← = 1 mp · Home / End = első / utolsó kocka · R = vissza az elejére
+         D = késleltetés (0–5 mp) · L = ismétlés · M = hang
+
+A lapozók (prezenter-távirányítók) Page Up / Page Down gombjai működnek. A lista következő
+elemére csak a gomb kétszeri megnyomására lép tovább, így véletlenül nem ugrik el.
+
+MOZGÓKÉP ÉS LINK A PDF-BEN
+--------------------------
+A PDF nem tud GIF-et és videót lejátszani. Ezért a dián egy HIVATKOZÁS jelöli a helyüket:
+
+1. A szerkesztőprogramban rakd a diára a videó egy állóképét (vagy bármilyen helykitöltőt).
+2. Rajzolj fölé egy hivatkozást, és címnek a fájl nevét írd be, pl.:   sc0010.mp4
+     - InDesign:  Hiperhivatkozás → URL → sc0010.mp4
+     - PowerPoint: Hivatkozás → Létező fájl → a videófájl
+     - Keynote, Figma, Illustrator: hivatkozás / URL → sc0010.mp4
+       (ha a program elé teszi a „http://”-t, az sem baj)
+3. Exportáld PDF-be úgy, hogy a hivatkozások megmaradjanak.
+4. A videót tedd a PDF mellé (vagy egy almappájába).
+
+Az MDPlayer a hivatkozás téglalapjában játssza le a videót vagy a GIF-et, amint az oldalra érsz.
+Kiegészítők a fájlnév után, # jellel (több is lehet, & jellel elválasztva):
+  #katt     csak kattintásra vagy a lapozó következő gombjára indul
+  #ismetel  ismétli
+  #teljes   teljes képernyőn játssza le
+  #nema     hang nélkül
+  példa:    sc0010.mp4#teljes&katt
+
+A http:// és https:// hivatkozások kattintásra teljes képernyős ablakban nyílnak meg,
+az Esc bezárja őket.
+
+A „Pelda” mappában találsz egy kipróbálható bemutatót (teszt_bemutato.pdf) a fenti
+megoldásokkal, egy szándékosan hiányzó fájllal és egy átkódolást igénylő ProRes videóval.
+
+ÁTKÓDOLÁS
+---------
+Ha egy videó nem játszható le (ProRes, DNxHD, AVI stb.), a program felajánlja az átkódolást
+H.264-re. Az eredeti fájl nem változik. Vetítéskor az átkódolt változatot megjegyzi, így
+legközelebb azonnal indul. A „Videók átkódolása…” gombbal előre is elkészítheted: ekkor az
+új fájl az eredeti mellé kerül _H264.mp4 végződéssel.
+
+TIPP: WINDOWS-ÉRTESÍTÉSEK
+-------------------------
+A program teljes képernyőn fut, de a Windows saját értesítéseit nem tudja letiltani.
+Ha biztosra akarsz menni: Gépház → Rendszer → Értesítések → „Ne zavarjanak” bekapcsolása,
+vagy ugyanitt „A »Ne zavarjanak« automatikus bekapcsolása … teljes képernyős módban”.
+
+TUDNIVALÓK
+----------
+- A beállítások és a lejátszási lista megmaradnak a következő indításra.
+- Az átkódoló az FFmpeg programot használja (GPL licenc, lásd resources\bin).
